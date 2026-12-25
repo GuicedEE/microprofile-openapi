@@ -13,9 +13,10 @@ import com.guicedee.microprofile.openapi.implementations.*;
  * classpath scanner) and generates the OpenAPI document with SmallRye OpenAPI, configured from the Guiced
  * MicroProfile Config module.</p>
  *
- * <p>The SmallRye OpenAPI artifacts are automatic modules, so their module names derive from the file names
- * ({@code smallrye.open.api.*}). Jandex is the Guiced {@code jandex} module and Jackson 2 supplies the YAML and JSON
- * writers inside SmallRye only. See the README for the decision and its dependency impact.</p>
+ * <p>SmallRye OpenAPI comes as the Guiced named-module wrappers {@code io.smallrye.openapi.core}, {@code .model}
+ * and {@code .jaxrs} from the Services repository. They read and write with Jackson 3; Jackson 2 is never part of
+ * this module graph. Jandex is the Guiced {@code jandex} module. See the README for the decision and its
+ * dependency impact.</p>
  */
 module com.guicedee.microprofile.openapi {
     requires transitive com.guicedee.guicedinjection;
@@ -23,11 +24,9 @@ module com.guicedee.microprofile.openapi {
     requires transitive org.eclipse.microprofile.openapi;
     requires jandex;
     requires io.github.classgraph;
-    requires com.fasterxml.jackson.databind;
-    requires com.fasterxml.jackson.dataformat.yaml;
-    requires smallrye.open.api.core;
-    requires smallrye.open.api.model;
-    requires smallrye.open.api.jaxrs;
+    requires io.smallrye.openapi.core;
+    requires io.smallrye.openapi.model;
+    requires io.smallrye.openapi.jaxrs;
 
     exports com.guicedee.microprofile.openapi;
     exports com.guicedee.microprofile.openapi.implementations;
@@ -49,6 +48,6 @@ module com.guicedee.microprofile.openapi {
             OpenApiLifecycle;
     provides IGuicePreDestroy with
             OpenApiLifecycle;
-    // OASFactoryResolver is supplied by smallrye.open.api.core, an automatic module whose META-INF/services entry
-    // binds. A second provider here would make OASFactoryResolver.instance() fail with "Multiple ... found".
+    // OASFactoryResolver is provided by io.smallrye.openapi.core. A second provider here would make
+    // OASFactoryResolver.instance() fail with "Multiple ... found".
 }
